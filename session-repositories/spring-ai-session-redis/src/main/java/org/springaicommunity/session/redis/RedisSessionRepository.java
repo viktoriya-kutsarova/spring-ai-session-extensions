@@ -5,14 +5,18 @@ import org.springframework.ai.session.EventFilter;
 import org.springframework.ai.session.Session;
 import org.springframework.ai.session.SessionEvent;
 import org.springframework.ai.session.SessionRepository;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.core.StringRedisTemplate;
 
 import java.time.Instant;
 import java.util.List;
 
 public final class RedisSessionRepository implements SessionRepository {
 
-	private RedisSessionRepository() {
+	private StringRedisTemplate redisTemplate;
 
+	private RedisSessionRepository(RedisConnectionFactory redisConnectionFactory) {
+		this.redisTemplate = new StringRedisTemplate(redisConnectionFactory);
 	}
 
 	@Override
