@@ -15,8 +15,8 @@
  */
 
 /**
- * Kafka implementation of {@link org.springframework.ai.session.SessionRepository}, built
- * on Kafka Streams.
+ * Redis implementation of {@link org.springframework.ai.session.SessionRepository}, built
+ * on Redis data structures.
  *
  * <p>
  * Entry point: {@link org.springaicommunity.session.redis.RedisSessionRepository}.
