@@ -15,6 +15,8 @@ import org.springframework.util.Assert;
 
 public final class RedisSessionRepository implements SessionRepository {
 
+	private static final String KEY_PREFIX = "ai:session:";
+
 	private final StringRedisTemplate redisTemplate;
 
 	private RedisSessionRepository(RedisConnectionFactory redisConnectionFactory) {
@@ -51,7 +53,8 @@ public final class RedisSessionRepository implements SessionRepository {
 
 	@Override
 	public void delete(String sessionId) {
-
+		Assert.hasText(sessionId, "sessionId must not be null or empty");
+		this.redisTemplate.unlink(List.of(sessionKey(sessionId), eventsKey(sessionId), eventIdsKey(sessionId)));
 	}
 
 	@Override
@@ -71,12 +74,32 @@ public final class RedisSessionRepository implements SessionRepository {
 
 	@Override
 	public long getEventVersion(String sessionId) {
-		return 0;
+		Assert.hasText(sessionId, "sessionId must not be null or empty");
+		Long length = this.redisTemplate.opsForStream().size(eventsKey(sessionId));
+		return length != null ? length : 0;
 	}
 
 	@Override
 	public List<SessionEvent> findEvents(String sessionId, EventFilter filter) {
 		return List.of();
+	}
+
+	/**
+	 * The session's key in Redis. The braces make the id a hash tag, so all of a
+	 * session's keys share one slot.
+	 */
+	private static String sessionKey(String sessionId) {
+		return KEY_PREFIX + "{" + sessionId + "}";
+	}
+
+	/** The session's event log, a Redis stream. */
+	private static String eventsKey(String sessionId) {
+		return sessionKey(sessionId) + ":events";
+	}
+
+	/** A Redis Hash key that holds where each event is in the event log. */
+	private static String eventIdsKey(String sessionId) {
+		return sessionKey(sessionId) + ":event-ids";
 	}
 
 	public static final class Builder {
